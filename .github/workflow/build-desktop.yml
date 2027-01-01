@@ -1,0 +1,143 @@
+name: Build LocalBlocks Studio Desktop (Windows)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install web dependencies
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Build offline web bundle with relative paths
+        shell: bash
+        run: npx vite build --base=./
+
+      - name: Prepare self-contained Electron wrapper
+        shell: bash
+        run: |
+          rm -rf desktop-build
+          mkdir -p desktop-build/electron
+          cp -r dist desktop-build/dist
+
+          cat <<'EOF' > desktop-build/electron/main.cjs
+          const { app, BrowserWindow } = require('electron');
+          const path = require('path');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1440,
+              height: 900,
+              minWidth: 1100,
+              minHeight: 700,
+              title: 'LocalBlocks Studio',
+              backgroundColor: '#f4ede1',
+              autoHideMenuBar: true,
+              webPreferences: {
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: true,
+              },
+            });
+
+            win.setMenuBarVisibility(false);
+            win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+
+            // Prevent external navigation so the app stays 100% offline
+            win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+            win.webContents.on('will-navigate', (event, url) => {
+              if (!url.startsWith('file://')) {
+                event.preventDefault();
+              }
+            });
+          }
+
+          app.whenReady().then(() => {
+            createWindow();
+            app.on('activate', () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on('window-all-closed', () => {
+            if (process.platform !== 'darwin') app.quit();
+          });
+          EOF
+
+          cat <<'EOF' > desktop-build/package.json
+          {
+            "name": "localblocks-studio-desktop",
+            "productName": "LocalBlocks Studio",
+            "version": "1.0.0",
+            "description": "Offline bilingual visual block-to-Python studio.",
+            "author": "LocalBlocks Studio",
+            "main": "electron/main.cjs",
+            "scripts": {
+              "dist": "electron-builder --win"
+            },
+            "devDependencies": {
+              "electron": "^35.0.0",
+              "electron-builder": "^25.1.8"
+            },
+            "build": {
+              "appId": "com.localblocks.studio",
+              "productName": "LocalBlocks Studio",
+              "asar": true,
+              "directories": {
+                "output": "release"
+              },
+              "files": [
+                "dist/**/*",
+                "electron/**/*",
+                "package.json"
+              ],
+              "win": {
+                "target": [
+                  "nsis",
+                  "portable"
+                ]
+              },
+              "nsis": {
+                "oneClick": false,
+                "allowToChangeInstallationDirectory": true
+              }
+            }
+          }
+          EOF
+
+      - name: Install Electron & package Windows .exe
+        shell: bash
+        working-directory: desktop-build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+
+      - name: Upload Windows desktop installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalBlocks-Studio-Windows-Desktop
+          path: |
+            desktop-build/release/*.exe
+            desktop-build/release/*.blockmap
+          if-no-files-found: error
+          retention-days: 30
