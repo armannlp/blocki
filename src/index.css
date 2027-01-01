@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+:root {
+  --paper-bg: #f4ede1;
+  --paper-card: #fffcf6;
+  --paper-muted: #ebe1d0;
+  --ink: #1e1b18;
+  --ink-soft: #574e45;
+  --code-bg: #1a1816;
+  --code-bg-deep: #141210;
+  --code-gutter: #161412;
+  --code-border: #2e2a25;
+  --code-text: #f8f1e5;
+  --accent: #0f7a58;
+  --accent-hover: #0a5f44;
+  --accent-soft: #e2f2ea;
+  --accent-border: #86c9ae;
+  --accent-deep: #0a4935;
+  --accent-secondary: #b94a17;
+  --danger: #bd2d46;
+  --danger-hover: #922035;
+  --danger-soft: #fbe8ec;
+  --amber: #f0c078;
+  --amber-soft: #fde68a;
+  --amber-deep: #451a03;
+
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-fa: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Vazirmatn", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper-bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+[dir="rtl"],
+[dir="rtl"] .font-display {
+  font-family: var(--font-fa);
+  letter-spacing: 0 !important;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.dark-pane ::selection {
+  background-color: rgba(39, 95, 138, 0.55);
+  color: #f8f1e5;
+}
+
+/* Dot-grid drafting paper */
+.paper-grid {
+  background-color: var(--paper-bg);
+  background-image:
+    radial-gradient(circle, rgba(30, 27, 24, 0.20) 1.5px, transparent 1.6px),
+    radial-gradient(circle, rgba(30, 27, 24, 0.09) 1px, transparent 1.1px);
+  background-size: 100px 100px, 20px 20px;
+  background-position: 0 0, 0 0;
+}
+
+/* Letterpress cards & buttons */
+.press-card {
+  background: var(--paper-card);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 0 var(--ink);
+  border-radius: 16px;
+}
+
+.press-card-sm {
+  background: var(--paper-card);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--ink);
+  border-radius: 12px;
+}
+
+.press-btn {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--ink);
+  border-radius: 8px;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms ease,
+    color 140ms ease;
+  cursor: pointer;
+}
+
+.press-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--ink);
+}
+
+.press-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 0 var(--ink);
+}
+
+.press-btn:disabled {
+  opacity: 0.38;
+  box-shadow: 1px 1px 0 0 rgba(30, 27, 24, 0.25);
+  cursor: not-allowed;
+}
+
+.press-btn:focus-visible,
+.focus-ring:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Woodblock tactile code blocks */
+.press-block {
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 0 rgba(0, 0, 0, 0.20),
+    3px 3px 0 0 var(--ink);
+}
+
+.press-block-inline {
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.18),
+    2px 2px 0 0 var(--ink);
+}
+
+/* Ribbed C-wrapper spine */
+.c-spine-ribs {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 6px,
+    rgba(0, 0, 0, 0.14) 6px,
+    rgba(0, 0, 0, 0.14) 8px
+  );
+}
+
+/* Hexagonal boolean geometry */
+.hex-shell {
+  clip-path: polygon(15px 0%, calc(100% - 15px) 0%, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0% 50%);
+}
+
+.hex-inner {
+  clip-path: polygon(13px 0%, calc(100% - 13px) 0%, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0% 50%);
+}
+
+.hex-socket-shell {
+  clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0% 50%);
+}
+
+.hex-socket-inner {
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+}
+
+.hex-mini {
+  clip-path: polygon(7px 0%, calc(100% - 7px) 0%, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0% 50%);
+}
+
+/* Custom scrollbars */
+.scroll-light::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-light::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-light::-webkit-scrollbar-thumb {
+  background: rgba(30, 27, 24, 0.22);
+  border-radius: 4px;
+}
+
+.scroll-light::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 27, 24, 0.40);
+}
+
+.scroll-dark::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-dark::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-dark::-webkit-scrollbar-thumb {
+  background: rgba(248, 241, 229, 0.20);
+  border-radius: 4px;
+}
+
+.scroll-dark::-webkit-scrollbar-thumb:hover {
+  background: rgba(248, 241, 229, 0.35);
+}
+
+/* Firefox scrollbars */
+.scroll-light {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 27, 24, 0.22) transparent;
+}
+
+.scroll-dark {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(248, 241, 229, 0.20) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
